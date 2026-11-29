@@ -1,0 +1,1036 @@
+/* =========================================================
+   LOST ARCHIVE — SECTOR 404
+   HAUNTED GAME INTERFACE
+========================================================= */
+
+.haunted-404 {
+  --blood: #a33c31;
+  --blood-bright: #e05240;
+  --old-gold: #a78a62;
+  --muted: #75675a;
+  --panel: rgba(12, 10, 9, 0.92);
+
+  position: relative;
+  min-height: 100vh;
+  background: #050505;
+  color: #c7b9a9;
+  overflow: hidden;
+  isolation: isolate;
+  font-family: 'Special Elite', monospace;
+}
+
+/* ATMOSPHERE */
+
+.haunted-404::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(80, 36, 22, 0.11), transparent 60%),
+    linear-gradient(180deg, #090807, #050505 70%);
+}
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.72) 100%);
+}
+
+/* =========================================================
+   GAME HUD
+========================================================= */
+
+.error-nav {
+  position: relative;
+  z-index: 60;
+  min-height: 65px;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid rgba(155,120,90,.15);
+  background: rgba(5,5,5,.88);
+  backdrop-filter: blur(12px);
+  color: #756b61;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.error-brand {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #c0a889;
+  text-decoration: none;
+  transition: color .25s;
+}
+
+.error-brand:hover {
+  color: #e8c99e;
+}
+
+.error-system {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #76695b;
+}
+
+.error-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b44b3c;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a84235;
+  box-shadow: 0 0 10px #a84235;
+  animation: status-pulse 2s infinite;
+}
+
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .25; }
+}
+
+/* =========================================================
+   SCENE / GAME ENVIRONMENT
+========================================================= */
+
+.error-scene {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 25px 5% 0;
+}
+
+.error-room {
+  position: relative;
+  width: min(1100px, 100%);
+  height: clamp(330px, 42vw, 500px);
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid rgba(130,95,60,.24);
+
+  background:
+    radial-gradient(ellipse at 50% 15%, rgba(133,88,47,.2), transparent 50%),
+    linear-gradient(180deg, #201810, #0d0b09 80%);
+
+  box-shadow:
+    0 0 60px rgba(0,0,0,.5),
+    inset 0 0 50px rgba(0,0,0,.6);
+}
+
+.error-room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  border: 1px solid rgba(164,116,73,.08);
+  background:
+    linear-gradient(90deg, transparent, rgba(150,90,50,.025), transparent);
+}
+
+.error-wall {
+  position: absolute;
+  inset: 0;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 140px,
+      rgba(0,0,0,.13) 141px 143px,
+      transparent 144px 280px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 110px,
+      rgba(0,0,0,.2) 111px 113px
+    );
+}
+
+.error-light {
+  position: absolute;
+  top: -10%;
+  left: 35%;
+  width: 35%;
+  height: 95%;
+
+  background: rgba(167,112,59,.1);
+
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+
+  animation: light-drift 8s ease-in-out infinite alternate;
+}
+
+@keyframes light-drift {
+  from { opacity: .6; }
+  to { opacity: 1; }
+}
+
+.error-shadow {
+  position: absolute;
+  bottom: 0;
+  height: 30%;
+  width: 100%;
+
+  background: linear-gradient(transparent, #050505);
+}
+
+/* =========================================================
+   PUPPET ENTITY
+========================================================= */
+
+.error-puppet {
+  position: absolute;
+  z-index: 12;
+  left: 48%;
+  top: 12%;
+  width: 150px;
+  height: 280px;
+
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  appearance: none;
+  cursor: crosshair;
+
+  transform: translateX(-50%);
+  animation: error-puppet-sway 7s ease-in-out infinite;
+
+  filter: drop-shadow(0 15px 18px rgba(0,0,0,.5));
+}
+
+.error-puppet:focus-visible {
+  outline: 1px dashed #b28c64;
+  outline-offset: 10px;
+}
+
+.error-string {
+  position: absolute;
+  top: -80px;
+  width: 1px;
+  height: 130px;
+
+  background: linear-gradient(#a18a65, transparent);
+  opacity: .6;
+}
+
+.string-a { left: 35px; }
+.string-b { left: 75px; }
+.string-c { left: 115px; }
+
+.error-puppet-head {
+  position: absolute;
+  left: 39px;
+  top: 0;
+  width: 72px;
+  height: 82px;
+
+  border-radius: 45% 45% 35% 35%;
+
+  background: linear-gradient(
+    135deg,
+    #a27d53,
+    #563b24 75%,
+    #2b1c11
+  );
+
+  box-shadow:
+    inset -10px -12px 18px #1a1009,
+    inset 5px 3px 9px rgba(255,220,160,.08);
+
+  transition: transform .8s;
+}
+
+.error-eye {
+  position: absolute;
+  top: 32px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #160e09;
+  transition: all .5s;
+}
+
+.eye-a { left: 17px; }
+.eye-b { right: 17px; }
+
+.error-puppet-mouth {
+  position: absolute;
+  left: 25px;
+  top: 57px;
+  width: 22px;
+  height: 2px;
+  background: #31140e;
+  transition: all .5s;
+}
+
+.error-puppet-body {
+  position: absolute;
+  top: 82px;
+  left: 44px;
+  width: 62px;
+  height: 85px;
+
+  background: linear-gradient(90deg, #2a1b12, #765537, #2a1b12);
+
+  clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
+}
+
+.error-puppet-arm {
+  position: absolute;
+  top: 90px;
+  width: 14px;
+  height: 75px;
+  border-radius: 10px;
+
+  background: #745032;
+  transform-origin: top;
+  transition: transform .8s;
+}
+
+.arm-a { left: 36px; transform: rotate(25deg); }
+.arm-b { left: 100px; transform: rotate(-20deg); }
+
+.error-puppet-leg {
+  position: absolute;
+  top: 165px;
+  width: 18px;
+  height: 75px;
+  background: #44301c;
+}
+
+.leg-a { left: 48px; transform: rotate(7deg); }
+.leg-b { left: 86px; transform: rotate(-7deg); }
+
+/* AWAKENING */
+
+.error-puppet-awake .error-puppet-head {
+  transform: rotate(-15deg);
+}
+
+.error-puppet-awake .arm-a {
+  transform: rotate(65deg);
+}
+
+.error-puppet-awake .arm-b {
+  transform: rotate(-65deg);
+}
+
+.error-puppet-awake .error-eye {
+  background: #a94231;
+  box-shadow: 0 0 12px rgba(190,55,40,.65);
+}
+
+.error-puppet-awake .error-puppet-mouth {
+  height: 5px;
+  background: #160603;
+}
+
+@keyframes error-puppet-sway {
+  0%, 100% {
+    transform: translateX(-50%) rotate(1deg);
+  }
+
+  50% {
+    transform: translateX(-50%) rotate(-2deg);
+  }
+}
+
+/* =========================================================
+   FURNITURE
+========================================================= */
+
+.error-cabinet {
+  position: absolute;
+  left: 8%;
+  bottom: 12%;
+  width: 130px;
+  height: 190px;
+
+  border: 5px solid #291b11;
+
+  background: linear-gradient(
+    90deg,
+    #2d1d12,
+    #63432a,
+    #281a11
+  );
+
+  box-shadow: 15px 15px 30px #000;
+}
+
+.error-cabinet-door {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #81603d;
+
+  background: repeating-linear-gradient(
+    90deg,
+    #3b2718 0 20px,
+    #51351f 21px 23px
+  );
+}
+
+.error-table {
+  position: absolute;
+  bottom: 15%;
+  right: 8%;
+  width: 38%;
+  height: 20px;
+
+  background: linear-gradient(#795332, #332116);
+  box-shadow: 0 15px 25px #000;
+}
+
+.error-table::before,
+.error-table::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  width: 12px;
+  height: 80px;
+  background: #302015;
+}
+
+.error-table::before { left: 10%; }
+.error-table::after { right: 10%; }
+
+/* =========================================================
+   INVESTIGATION PROMPT
+========================================================= */
+
+.error-interaction-hint {
+  position: absolute;
+  z-index: 35;
+  left: 50%;
+  top: 77%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  transform: translateX(-50%);
+
+  color: #a78b68;
+  font-size: 9px;
+  letter-spacing: 2px;
+
+  white-space: nowrap;
+
+  opacity: .8;
+}
+
+.error-interaction-hint svg {
+  color: #a94231;
+  animation: hint-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes hint-pulse {
+  0%, 100% { opacity: .4; }
+  50% { opacity: 1; }
+}
+
+.error-scene-caption {
+  position: absolute;
+  z-index: 35;
+  bottom: 12px;
+  left: 20px;
+  right: 20px;
+
+  display: flex;
+  justify-content: space-between;
+
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #81725f;
+}
+
+/* =========================================================
+   MAIN TERMINAL CONTENT
+========================================================= */
+
+.error-content {
+  position: relative;
+  z-index: 45;
+
+  text-align: center;
+  width: min(700px, 90%);
+
+  margin: 0 auto;
+  padding: 38px 0 65px;
+}
+
+.error-label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+
+  color: #a14337;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.error-label svg {
+  animation: warning-flicker 4s infinite;
+}
+
+@keyframes warning-flicker {
+  0%, 94%, 100% { opacity: 1; }
+  95% { opacity: .2; }
+  97% { opacity: .7; }
+}
+
+.error-content h1 {
+  font-family: 'Creepster', cursive;
+  font-size: clamp(100px, 15vw, 165px);
+  font-weight: 400;
+  line-height: .85;
+
+  color: #b6a493;
+  margin: 22px 0;
+
+  text-shadow:
+    0 0 30px rgba(143,54,39,.1),
+    3px 0 rgba(150,40,30,.08);
+
+  animation: title-breath 6s ease-in-out infinite;
+}
+
+@keyframes title-breath {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .83; }
+}
+
+.error-content h2 {
+  color: #c0b1a0;
+  font-size: clamp(13px, 2vw, 19px);
+  font-weight: 400;
+  letter-spacing: 3px;
+  line-height: 1.8;
+}
+
+.error-message {
+  color: #948476;
+  font-size: 13px;
+  line-height: 2;
+  margin: 24px 0;
+}
+
+/* =========================================================
+   REQUESTED URL
+========================================================= */
+
+.missing-path {
+  max-width: 450px;
+  margin: 25px auto;
+  padding: 17px;
+
+  background: rgba(10,9,8,.9);
+  border: 1px solid rgba(135,100,67,.25);
+
+  box-shadow: inset 0 0 25px rgba(0,0,0,.35);
+}
+
+.missing-path span {
+  display: block;
+  font-size: 9px;
+  color: #806a52;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+.missing-path code {
+  color: #bb5745;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   DIAGNOSTICS HUD
+========================================================= */
+
+.error-diagnostics {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin: 25px auto;
+}
+
+.error-diagnostics span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 9px 11px;
+
+  border: 1px solid rgba(120,95,70,.18);
+  background: rgba(10,9,8,.85);
+
+  color: #786c5d;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.error-diagnostics svg {
+  color: #a44a3b;
+}
+
+/* =========================================================
+   SCAN FRAGMENTS
+========================================================= */
+
+.error-reveal {
+  margin: 25px auto;
+  padding: 22px;
+
+  border: 1px solid rgba(109,48,39,.55);
+  background: rgba(30,12,10,.85);
+
+  box-shadow: 0 0 35px rgba(80,20,10,.08);
+
+  animation: secret-appear .8s ease both;
+}
+
+.error-reveal > span {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #a44436;
+}
+
+.error-reveal p {
+  color: #d1b9a0;
+  letter-spacing: 1.5px;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.error-rescan {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 10px 15px;
+
+  border: 1px solid rgba(145,75,52,.4);
+  background: #110c09;
+  color: #ba8c68;
+
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+  transition: .25s;
+}
+
+.error-rescan:hover {
+  background: #2a1710;
+  color: #e0b48a;
+  border-color: #a65038;
+}
+
+/* =========================================================
+   SECRET TRANSMISSION
+========================================================= */
+
+.error-transmission {
+  position: relative;
+  margin: 28px auto;
+  padding: 25px;
+
+  border: 1px solid rgba(160,60,42,.45);
+  background:
+    radial-gradient(ellipse at center, rgba(75,20,15,.22), transparent 80%),
+    rgba(9,7,6,.96);
+
+  box-shadow:
+    0 0 30px rgba(130,30,20,.08),
+    inset 0 0 30px rgba(0,0,0,.6);
+
+  animation: secret-appear 1s ease both;
+}
+
+.error-transmission::before,
+.error-transmission::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: #9c4b38;
+  border-style: solid;
+}
+
+.error-transmission::before {
+  top: 5px;
+  left: 5px;
+  border-width: 1px 0 0 1px;
+}
+
+.error-transmission::after {
+  bottom: 5px;
+  right: 5px;
+  border-width: 0 1px 1px 0;
+}
+
+.transmission-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  color: #b14a39;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.transmission-heading svg {
+  animation: status-pulse 1.8s infinite;
+}
+
+.transmission-message {
+  color: #e0c4a4;
+  font-size: clamp(14px, 2vw, 18px);
+  letter-spacing: 2px;
+  line-height: 1.8;
+  margin: 24px 0;
+}
+
+.transmission-subtext {
+  color: #907b67;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  line-height: 2;
+}
+
+.transmission-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  margin-top: 15px;
+  padding: 14px 15px;
+
+  border: 1px solid rgba(145,75,52,.35);
+  background: rgba(20,12,9,.8);
+
+  color: #c18c65;
+  text-decoration: none;
+
+  font-size: 10px;
+  letter-spacing: 2px;
+
+  transition: .25s;
+}
+
+.transmission-link:hover {
+  background: rgba(75,25,16,.4);
+  border-color: #a34d36;
+  color: #ebc29a;
+  transform: translateY(-2px);
+}
+
+.workshop-link {
+  border-color: rgba(120,95,70,.25);
+  color: #9b8974;
+}
+
+/* =========================================================
+   ESCAPE / PLAYER CONTROL
+========================================================= */
+
+.error-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  flex-wrap: wrap;
+
+  margin: 32px 0;
+}
+
+.return-button,
+.error-escape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  min-height: 48px;
+  padding: 13px 20px;
+
+  background: #15100c;
+  border: 1px solid #715036;
+  color: #c1a685;
+
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 2px;
+
+  text-decoration: none;
+  cursor: pointer;
+
+  transition: .3s;
+}
+
+.return-button:hover,
+.error-escape:hover {
+  background: #382419;
+  border-color: #b5814c;
+  color: #f0d7b4;
+  box-shadow: 0 0 20px rgba(165,100,50,.1);
+}
+
+.return-button:focus-visible,
+.error-escape:focus-visible,
+.error-rescan:focus-visible,
+.error-reset:focus-visible {
+  outline: 1px solid #c19368;
+  outline-offset: 4px;
+}
+
+.escape-message {
+  margin: 20px auto;
+  color: #b34335;
+  animation: secret-appear .8s ease both;
+}
+
+.escape-message p {
+  letter-spacing: 2px;
+}
+
+.escape-message a {
+  color: #d3b18b;
+  font-size: 11px;
+}
+
+.error-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  margin: 10px auto;
+  padding: 9px 12px;
+
+  border: 1px solid rgba(120,95,70,.2);
+  background: transparent;
+
+  color: #665b4e;
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+  transition: .25s;
+}
+
+.error-reset:hover {
+  color: #ad8b67;
+  border-color: rgba(160,100,60,.5);
+}
+
+.error-warning {
+  color: #8d3930;
+  font-size: 10px;
+  letter-spacing: 3px;
+  line-height: 2;
+  margin-top: 35px;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.error-footer {
+  position: relative;
+  z-index: 45;
+
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 22px 5%;
+
+  border-top: 1px solid rgba(135,100,70,.15);
+
+  color: #63574b;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* =========================================================
+   REVEAL ANIMATION
+========================================================= */
+
+@keyframes secret-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+  .error-nav {
+    min-height: 58px;
+    padding: 0 4%;
+    font-size: 8px;
+  }
+
+  .error-system {
+    display: none;
+  }
+
+  .error-scene {
+    padding: 15px 3% 0;
+  }
+
+  .error-room {
+    height: 360px;
+  }
+
+  .error-puppet {
+    left: 50%;
+    transform: translateX(-50%) scale(.82);
+    transform-origin: top center;
+  }
+
+  .error-cabinet {
+    left: 2%;
+    transform: scale(.72);
+    transform-origin: bottom left;
+  }
+
+  .error-table {
+    right: 3%;
+    width: 40%;
+  }
+
+  .error-interaction-hint {
+    top: 80%;
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .error-scene-caption {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .error-content {
+    width: 92%;
+    padding-top: 32px;
+  }
+
+  .error-content h1 {
+    font-size: clamp(100px, 30vw, 150px);
+  }
+
+  .error-content h2 {
+    letter-spacing: 2px;
+    line-height: 1.9;
+  }
+
+  .error-diagnostics {
+    gap: 6px;
+  }
+
+  .error-diagnostics span {
+    font-size: 8px;
+    padding: 8px;
+  }
+
+  .error-transmission {
+    padding: 20px 14px;
+  }
+
+  .transmission-heading {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .error-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .return-button,
+  .error-escape {
+    width: 100%;
+  }
+
+  .error-footer {
+    flex-wrap: wrap;
+    font-size: 8px;
+  }
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 380px) {
+  .error-status {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .error-brand {
+    font-size: 8px;
+  }
+
+  .error-diagnostics span {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .haunted-404 *,
+  .haunted-404 *::before,
+  .haunted-404 *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

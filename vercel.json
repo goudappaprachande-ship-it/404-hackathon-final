@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/workshop",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/derry",
+      "destination": "/index.html"
+    }
+  ]
+}
