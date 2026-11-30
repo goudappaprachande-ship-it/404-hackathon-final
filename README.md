@@ -106,12 +106,28 @@ Static hosts like Vercel serve `404.html` with a real **HTTP `404 Not Found`** s
 ## Honest AI Disclosure, Documentation Used & Asset Credits
 
 ### AI Tools Used
-- **Antigravity AI Coding Assistant** (using **Claude Sonnet / Opus** and **Gemini** models during development):
-  - Conducted read-only art-direction, CSS selector-collision, and color-contrast audits across pages.
-  - Helped debug and fix the Derry `Pennywise.jpg` filename casing, `mask-image` radial-gradient sizing, and 404 room atmosphere/lighting (`notfound.css`).
-  - Assisted in implementing the story-integrated `40.4 MHz` String Carrier Receiver (rotary dial, slider, live SVG signal oscilloscope, and 4-second auto-redirect on solve) in `NotFound.tsx` / `notfound.css` with English, Hindi, and Kannada copy.
-  - Assisted in adding the Home `Case Briefing // How to Play` onboarding panel, cross-page readability/contrast improvements, and writing `README.md` and `PROJECT_STORY.md`.
-- All final design choices, theme direction, live testing, and deployment checks were reviewed and directed by the project author.
+
+> **Full transparency:** The following AI tools were actively used during development. Per hackathon rules, every AI contribution is disclosed below.
+
+- **Antigravity AI Coding Assistant** (Gemini 2.5 Pro / Claude Sonnet & Opus models — primary agentic coding assistant):
+  - Conducted read-only art-direction, CSS selector-collision, and color-contrast audits across all pages.
+  - Debugged and fixed the Derry `Pennywise.jpg` filename casing issue, `mask-image` radial-gradient sizing, and 404 room atmosphere / lighting (`notfound.css`).
+  - Implemented the story-integrated `40.4 MHz` String Carrier Receiver (rotary dial, horizontal slider, live SVG signal oscilloscope, and 4-second auto-redirect on signal lock) in `NotFound.tsx` / `notfound.css` with English, Hindi, and Kannada multilingual copy.
+  - Added the Home `Case Briefing // How to Play` onboarding panel, the cinematic 3-phase entrance sequence, Watcher idle detection, and cross-page readability / contrast improvements.
+  - Authored `README.md` and `PROJECT_STORY.md` documentation.
+
+- **Cursor** (AI-assisted code editor — used throughout development):
+  - Used for in-editor AI completions, quick file edits, and local development workflow.
+  - Helped scaffold and iterate on component logic and CSS during the initial build phase.
+
+- **ChatGPT (GPT-4o) with Codex plugin** (used for code review and supplementary assistance):
+  - Performed code review passes on `NotFound.tsx`, `Derry.tsx`, and CSS files to catch potential issues.
+  - Used for sanity-checking logic (Levenshtein suggestion algorithm, signal receiver state machine) and generating alternative CSS approaches for review.
+  - Provided supplementary documentation lookup and explanation of MDN APIs.
+
+- **What AI did NOT do:** All final theme and world-building decisions, horror art direction, visual restraint choices, story narrative, hackathon strategy, and final deploy/submit decisions were made by the project author. No AI generated the core concept, the Sector 404 / Derry / Puppet Master fiction, or the game-mechanic design.
+
+- **All AI-generated code was reviewed, tested locally, and approved by the project author before commit.**
 
 ### Documentation & References Used
 - **React & React Router v7 Docs:** Client-side routing, `useNavigate`, `useLocation`, and catch-all `*` route handling.
