@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { gsap } from 'gsap'
 import {
   ArrowLeft,
@@ -112,14 +112,29 @@ function getHeadline(language: 'en' | 'hi' | 'kn', investigated: boolean, transm
 
 function NotFound() {
   const location = useLocation()
+  const navigate = useNavigate()
 
   const [investigated, setInvestigated] = useState(false)
   const [escaped, setEscaped] = useState(false)
   const [scanCount, setScanCount] = useState(0)
   const [transmission, setTransmission] = useState(false)
   const [language, setLanguage] = useState<'en' | 'hi' | 'kn'>('en')
+  const [frequency, setFrequency] = useState(39.2)
+  const [redirectSeconds, setRedirectSeconds] = useState<number | null>(null)
+  const [redirectCancelled, setRedirectCancelled] = useState(false)
 
   const puppetRef = useRef<HTMLButtonElement>(null)
+
+  const signalDistance = Math.abs(frequency - 40.4)
+  const isSignalNear = signalDistance > 0.05 && signalDistance <= 0.5
+  const isSignalLocked = signalDistance <= 0.05
+
+  const adjustFrequency = (delta: number) => {
+    setFrequency((prev) => {
+      const next = Math.round((prev + delta) * 10) / 10
+      return Math.min(42.0, Math.max(38.0, next))
+    })
+  }
 
   const suggestions = findRouteSuggestions(location.pathname)
   const hasExactSuggestion = suggestions.length === 1
@@ -172,11 +187,36 @@ function NotFound() {
     }
   }
 
+  useEffect(() => {
+    if ((isSignalLocked || transmission) && !redirectCancelled) {
+      setRedirectSeconds(4)
+    } else if (!isSignalLocked && !transmission) {
+      setRedirectSeconds(null)
+    }
+  }, [isSignalLocked, transmission, redirectCancelled])
+
+  useEffect(() => {
+    if (redirectSeconds === null) return
+    if (redirectSeconds <= 0) {
+      navigate('/')
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      setRedirectSeconds((prev) => (prev !== null ? prev - 1 : null))
+    }, 1000)
+
+    return () => window.clearTimeout(timer)
+  }, [redirectSeconds, navigate])
+
   const resetInvestigation = () => {
     setInvestigated(false)
     setEscaped(false)
     setScanCount(0)
     setTransmission(false)
+    setFrequency(39.2)
+    setRedirectSeconds(null)
+    setRedirectCancelled(false)
   }
 
   return (
@@ -311,6 +351,61 @@ function NotFound() {
       ? 'यह पता कहीं नहीं जाता। लेकिन संग्रह के भीतर कुछ अभी भी जीवित है।'
       : 'ಈ ವಿಳಾಸ ಎಲ್ಲಿಗೂ ಕರೆದೊಯ್ಯುವುದಿಲ್ಲ. ಆದರೆ ಆರ್ಕೈವ್‌ನೊಳಗೆ ಏನೋ ಇನ್ನೂ ಜೀವಂತವಾಗಿದೆ.'}
 </p>
+
+<div className="error-story-brief">
+  <p>
+    {language === 'en'
+      ? <><strong>THE STORY:</strong> The Puppet Master built cursed marionettes in Station 04-A and sent them to <strong>Derry, Maine</strong>—where something beneath the sewer still pulls the strings.</>
+      : language === 'hi'
+        ? <><strong>कहानी:</strong> पपेट मास्टर ने स्टेशन 04-A में शापित कठपुतलियाँ बनाईं और उन्हें <strong>डेरी, मेन</strong> भेज दिया—जहाँ सीवर के नीचे कोई चीज़ अब भी धागे खींचती है।</>
+        : <><strong>ಕಥೆ:</strong> ಪಪೆಟ್ ಮಾಸ್ಟರ್ ಸ್ಟೇಷನ್ 04-A ನಲ್ಲಿ ಶಾಪಗ್ರಸ್ತ ಗೊಂಬೆಗಳನ್ನು ತಯಾರಿಸಿ ಅವುಗಳನ್ನು <strong>ಡೆರಿ, ಮೇನ್</strong> ಗೆ ಕಳುಹಿಸಿದನು—ಅಲ್ಲಿ ಒಳಚರಂಡಿಯ ಕೆಳಗೆ ಏನೋ ಇನ್ನೂ ದಾರಗಳನ್ನು ಎಳೆಯುತ್ತಿದೆ.</>}
+  </p>
+  <p className="story-rule">
+    {language === 'en'
+      ? <><strong>HOW TO SOLVE:</strong> Click the Puppet <strong>4 times</strong> OR tune the receiver below to <strong>40.4 MHz</strong> to unlock &amp; redirect home.</>
+      : language === 'hi'
+        ? <><strong>कैसे सुलझाएँ:</strong> घर लौटने का रास्ता खोलने के लिए कठपुतली पर <strong>4 बार</strong> क्लिक करें या नीचे रिसीवर को <strong>40.4 MHz</strong> पर सेट करें।</>
+        : <><strong>ಹೇಗೆ ಬಿಡಿಸುವುದು:</strong> ಮನೆಗೆ ಮರಳುವ ದಾರಿ ತೆರೆಯಲು ಗೊಂಬೆಯ ಮೇಲೆ <strong>4 ಬಾರಿ</strong> ಕ್ಲಿಕ್ ಮಾಡಿ ಅಥವಾ ಕೆಳಗಿನ ರಿಸೀವರ್ ಅನ್ನು <strong>40.4 MHz</strong> ಗೆ ಹೊಂದಿಸಿ.</>}
+  </p>
+</div>
+
+<div className="error-top-actions">
+  <Link to="/" className="error-top-home">
+    <ArrowLeft size={15} />
+    {language === 'en'
+      ? 'BACK TO HOME ARCHIVE'
+      : language === 'hi'
+        ? 'मुख्य संग्रह पर लौटें'
+        : 'ಮುಖ್ಯ ಆರ್ಕೈವ್‌ಗೆ ಹಿಂತಿರುಗಿ'}
+  </Link>
+</div>
+
+{redirectSeconds !== null && (
+  <div className="error-redirect-banner" role="status">
+    <span>
+      {language === 'en'
+        ? `SIGNAL RECOVERED — REDIRECTING HOME IN ${redirectSeconds}s`
+        : language === 'hi'
+          ? `सिग्नल मिल गया — ${redirectSeconds}s में होम पेज पर जा रहे हैं`
+          : `ಸಿಗ್ನಲ್ ಸಿಕ್ಕಿದೆ — ${redirectSeconds}s ನಲ್ಲಿ ಹೋಮ್ ಪೇಜ್‌ಗೆ ಮರುನಿರ್ದೇಶಿಸಲಾಗುತ್ತಿದೆ`}
+    </span>
+    <div className="redirect-actions">
+      <Link to="/" className="redirect-now-btn">
+        {language === 'en' ? 'GO HOME NOW ↗' : language === 'hi' ? 'अभी जाएँ ↗' : 'ಈಗಲೇ ಹೋಗಿ ↗'}
+      </Link>
+      <button
+        type="button"
+        className="redirect-stay-btn"
+        onClick={() => {
+          setRedirectCancelled(true)
+          setRedirectSeconds(null)
+        }}
+      >
+        {language === 'en' ? 'STAY' : language === 'hi' ? 'यहीं रुकें' : 'ಇಲ್ಲಿಯೇ ಇರಿ'}
+      </button>
+    </div>
+  </div>
+)}
 {/* LANGUAGE SELECTOR */}
 <div className="error-language-selector">
   <span>LANGUAGE / भाषा / ಭಾಷೆ</span>
@@ -453,6 +548,160 @@ function NotFound() {
         : transmission ? 'ಸಂದೇಶ ಲಭ್ಯವಾಗಿದೆ' : 'ಸಂಕೇತ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿದೆ'}
   </span>
 </div>
+
+        {/* STORY-INTEGRATED RECEIVER (40.4 MHz — DERRY / PUPPET STRING RELAY) */}
+        <div className={`error-receiver ${isSignalLocked ? 'receiver-locked' : isSignalNear ? 'receiver-near' : ''}`}>
+          <div className="receiver-header">
+            <span className="receiver-title">
+              <Radio size={13} />
+              {language === 'en'
+                ? 'STRING CARRIER RECEIVER // STATION 04-A'
+                : language === 'hi'
+                  ? 'स्ट्रिंग कैरियर रिसीवर // स्टेशन 04-A'
+                  : 'ಸ್ಟ್ರಿಂಗ್ ಕ್ಯಾರಿಯರ್ ರಿಸೀವರ್ // ಸ್ಟೇಷನ್ 04-A'}
+            </span>
+
+            <span className="receiver-freq">
+              {frequency.toFixed(1)} MHz
+            </span>
+          </div>
+
+          <div className="receiver-scope" aria-hidden="true">
+            <div className="scope-grid" />
+            <svg viewBox="0 0 320 54" className="scope-wave" preserveAspectRatio="none">
+              {isSignalLocked ? (
+                <path
+                  className="wave-path wave-locked"
+                  d="M0,27 C20,7 40,47 60,27 C80,7 100,47 120,27 C140,7 160,47 180,27 C200,7 220,47 240,27 C260,7 280,47 300,27 L320,27"
+                />
+              ) : isSignalNear ? (
+                <path
+                  className="wave-path wave-near"
+                  d="M0,27 L24,25 L42,16 L58,36 L78,22 L98,31 L122,12 L144,41 L166,18 L188,35 L210,23 L236,15 L258,37 L282,25 L320,27"
+                />
+              ) : (
+                <path
+                  className="wave-path wave-lost"
+                  d="M0,27 L22,26 L34,29 L52,25 L68,28 L94,26 L112,30 L138,24 L160,28 L186,25 L210,29 L238,26 L266,28 L294,25 L320,27"
+                />
+              )}
+            </svg>
+            <span className="scope-badge">
+              {isSignalLocked ? 'SIGNAL FOUND' : isSignalNear ? 'FORMING...' : 'NO SIGNAL'}
+            </span>
+          </div>
+
+          <div className="receiver-controls">
+            <button
+              type="button"
+              className="receiver-knob"
+              onClick={() => adjustFrequency(frequency >= 42.0 ? -4.0 : 0.2)}
+              title="Turn tuning dial (+0.2 MHz)"
+              aria-label={`Tuning knob at ${frequency.toFixed(1)} MHz. Click to turn dial.`}
+            >
+              <span
+                className="knob-dial"
+                style={{ transform: `rotate(${((frequency - 38.0) / 4.0) * 240 - 120}deg)` }}
+              >
+                <span className="knob-indicator" />
+              </span>
+              <span className="knob-label">DIAL</span>
+            </button>
+
+            <div className="receiver-slider-col">
+              <div className="receiver-scale-wrap">
+                <button
+                  type="button"
+                  className="receiver-step"
+                  onClick={() => adjustFrequency(-0.1)}
+                  aria-label="Decrease frequency by 0.1 MHz"
+                >
+                  -0.1
+                </button>
+
+                <div className="receiver-track">
+                  <span className="receiver-wear-mark" aria-hidden="true" title="40.4 MHz" />
+                  <input
+                    type="range"
+                    min="38.0"
+                    max="42.0"
+                    step="0.1"
+                    value={frequency}
+                    onChange={(e) => setFrequency(parseFloat(e.target.value))}
+                    className="receiver-slider"
+                    aria-label="Sweep receiver frequency in MHz"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="receiver-step"
+                  onClick={() => adjustFrequency(0.1)}
+                  aria-label="Increase frequency by 0.1 MHz"
+                >
+                  +0.1
+                </button>
+              </div>
+
+              <div className="receiver-ticks" aria-hidden="true">
+                <span>38.0</span>
+                <span>39.2</span>
+                <span className="tick-target">40.4</span>
+                <span>41.2</span>
+                <span>42.0</span>
+              </div>
+            </div>
+          </div>
+
+          <p className="receiver-status">
+            {isSignalLocked
+              ? language === 'en'
+                ? 'SIGNAL LOCKED — DERRY SEWER RELAY INTERCEPTED'
+                : language === 'hi'
+                  ? 'सिग्नल लॉक — डेरी सीवर रिले पकड़ा गया'
+                  : 'ಸಿಗ್ನಲ್ ಲಾಕ್ ಆಗಿದೆ — ಡೆರಿ ಒಳಚರಂಡಿ ರಿಲೇ ಪತ್ತೆಯಾಗಿದೆ'
+              : isSignalNear
+                ? language === 'en'
+                  ? 'FAINT VIBRATION ON THE STRINGS... KEEP SWEEPING.'
+                  : language === 'hi'
+                    ? 'धागों में हल्का कंपन... आवृत्ति मिलाते रहें।'
+                    : 'ದಾರಗಳಲ್ಲಿ ಸಣ್ಣ ಕಂಪನ... ಇನ್ನಷ್ಟು ಹತ್ತಿರ ಸರಿಹೊಂದಿಸಿ.'
+                : language === 'en'
+                  ? 'CARRIER LOST ON 40.4 MHz. SWEEP THE DIAL TO TRACE THE STRINGS.'
+                  : language === 'hi'
+                    ? '40.4 MHz पर सिग्नल खो गया। धागों का पता लगाने के लिए डायल घुमाएँ।'
+                    : '40.4 MHz ನಲ್ಲಿ ಸಂಕೇತ ಕಳೆದುಹೋಗಿದೆ. ದಾರಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಲು ಡಯಲ್ ತಿರುಗಿಸಿ.'}
+          </p>
+
+          {isSignalLocked && (
+            <div className="receiver-broadcast">
+              <p className="receiver-quote">
+                {language === 'en'
+                  ? '"THE PUPPET WAS NEVER ALONE. THE STRINGS END BELOW DERRY — WE ALL FLOAT DOWN HERE."'
+                  : language === 'hi'
+                    ? '"कठपुतली कभी अकेली नहीं थी। ये धागे डेरी के नीचे खत्म होते हैं — हम सब यहीं नीचे तैरते हैं।"'
+                    : '"ಗೊಂಬೆ ಎಂದಿಗೂ ಒಂಟಿಯಾಗಿರಲಿಲ್ಲ. ಈ ದಾರಗಳು ಡೆರಿಯ ಕೆಳಗೆ ಕೊನೆಗೊಳ್ಳುತ್ತವೆ — ನಾವೆಲ್ಲರೂ ಇಲ್ಲಿ ಕೆಳಗೆ ತೇಲುತ್ತೇವೆ."'}
+              </p>
+
+              <div className="receiver-links">
+                <Link to="/derry" className="receiver-link">
+                  {language === 'en'
+                    ? 'TRACE SIGNAL TO DERRY ↗'
+                    : language === 'hi'
+                      ? 'डेरी तक सिग्नल का पीछा करें ↗'
+                      : 'ಡೆರಿ ವರೆಗೆ ಸಿಗ್ನಲ್ ಅನುಸರಿಸಿ ↗'}
+                </Link>
+                <Link to="/" className="receiver-link receiver-home">
+                  {language === 'en'
+                    ? 'RETURN TO MAIN ARCHIVE ↗'
+                    : language === 'hi'
+                      ? 'मुख्य संग्रह पर लौटें ↗'
+                      : 'ಮುಖ್ಯ ಆರ್ಕೈವ್‌ಗೆ ಹಿಂತಿರುಗಿ ↗'}
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
 
        {/* STORY PROGRESSION */}
 

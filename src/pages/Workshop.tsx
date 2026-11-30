@@ -163,6 +163,9 @@ function Workshop() {
         <p>LOCATION / UNKNOWN</p>
         <h1>THE WORKSHOP</h1>
         <span>THE THINGS WE MADE NEVER STAYED STILL.</span>
+        <span className="workshop-guide">
+          HOW TO PLAY: CLICK SPECIMEN 01, RADIO 04-A, AND SEALED DRAWER BELOW TO UNCOVER 3 CLUES.
+        </span>
       </section>
 
       {/* Main scene */}

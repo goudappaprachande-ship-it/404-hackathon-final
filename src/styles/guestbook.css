@@ -67,14 +67,15 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    color: #9b8060;
-    font-size: 10px;
+    color: #c2b29d;
+    font-size: 12px;
+    font-weight: 600;
     letter-spacing: 2px;
   }
   
   .guestbook-container h1 {
     margin: 25px 0;
-    color: #c4b29a;
+    color: #dfd5c7;
     font-size: clamp(38px, 7vw, 76px);
     line-height: 0.98;
     letter-spacing: -2px;
@@ -82,16 +83,17 @@
   }
   
   .guestbook-description {
-    color: rgba(199, 185, 165, 0.5);
-    font-size: 13px;
-    line-height: 2;
-    margin-bottom: 45px;
+    color: #b8afa4;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.9;
+    margin-bottom: 40px;
   }
   
   .guestbook-form {
-    border: 1px solid rgba(180, 150, 110, 0.16);
-    background: rgba(14, 12, 10, 0.75);
-    padding: 20px;
+    border: 1px solid rgba(195, 165, 125, 0.28);
+    background: rgba(14, 12, 10, 0.88);
+    padding: 22px;
   }
   
   .guestbook-form-label {
@@ -99,13 +101,14 @@
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 14px;
-    color: #a58b68;
-    font-size: 9px;
+    color: #d2c6b6;
+    font-size: 12px;
+    font-weight: 600;
     letter-spacing: 1.5px;
   }
   
   .guestbook-form-label span:last-child {
-    color: rgba(199, 185, 165, 0.35);
+    color: #9f968b;
   }
   
   .guestbook-form textarea {
@@ -113,23 +116,23 @@
     width: 100%;
     min-height: 120px;
     resize: vertical;
-    border: 1px solid rgba(180, 150, 110, 0.1);
+    border: 1px solid rgba(195, 165, 125, 0.24);
     outline: none;
-    background: rgba(0, 0, 0, 0.25);
-    color: #c7b9a9;
+    background: rgba(0, 0, 0, 0.35);
+    color: #e6ddd1;
     padding: 15px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.8;
     transition: border-color 0.25s;
   }
   
   .guestbook-form textarea:focus {
-    border-color: rgba(180, 150, 110, 0.4);
+    border-color: rgba(195, 165, 125, 0.55);
   }
   
   .guestbook-form textarea::placeholder {
-    color: rgba(199, 185, 165, 0.25);
+    color: rgba(215, 205, 192, 0.45);
   }
   
   .guestbook-send {
@@ -140,11 +143,12 @@
     width: 100%;
     margin-top: 12px;
     padding: 14px;
-    border: 1px solid rgba(180, 150, 110, 0.2);
-    background: rgba(180, 150, 110, 0.04);
-    color: #b5a083;
+    border: 1px solid rgba(195, 165, 125, 0.38);
+    background: rgba(180, 150, 110, 0.08);
+    color: #e0d6c8;
     font-family: inherit;
-    font-size: 10px;
+    font-size: 12px;
+    font-weight: 700;
     letter-spacing: 2px;
     cursor: pointer;
     transition: background 0.25s, border-color 0.25s, color 0.25s;
@@ -248,9 +252,10 @@
     gap: 10px;
     margin-top: 55px;
     padding-top: 20px;
-    border-top: 1px solid rgba(180, 150, 110, 0.1);
-    color: rgba(165, 139, 104, 0.4);
-    font-size: 9px;
+    border-top: 1px solid rgba(180, 150, 110, 0.16);
+    color: #a89e92;
+    font-size: 11px;
+    font-weight: 500;
     letter-spacing: 1.5px;
   }
   

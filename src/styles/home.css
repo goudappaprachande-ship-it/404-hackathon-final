@@ -209,10 +209,11 @@
 }
 
 .hero-eyebrow {
-  font-size: 10px;
-  color: #9d4137;
-  letter-spacing: 5px;
-  margin-bottom: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #c95b4e;
+  letter-spacing: 4px;
+  margin-bottom: 24px;
 }
 
 .hero h1 {
@@ -239,10 +240,11 @@
 }
 
 .hero-description {
-  font-size: 14px;
-  line-height: 1.9;
-  color: #8e8882;
-  margin-top: 35px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.85;
+  color: #c2bbb3;
+  margin-top: 28px;
 }
 
 /* CTA */
@@ -257,9 +259,10 @@
   gap: 35px;
   border: 1px solid rgba(158, 55, 46, 0.4);
   background: rgba(85, 27, 24, 0.07);
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 1.8px;
-  color: #d2c9c1;
+  color: #e6dfd7;
   position: relative;
   overflow: hidden;
   transition:
@@ -373,10 +376,101 @@
 .section-heading {
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
-  letter-spacing: 2.5px;
-  color: #81756d;
-  margin-bottom: 35px;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #b5ada4;
+  margin-bottom: 24px;
+}
+
+.section-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brief-reopen-btn {
+  padding: 6px 12px;
+  border: 1px solid rgba(180, 150, 110, 0.35);
+  background: rgba(20, 16, 14, 0.9);
+  color: #e0d7cd;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.brief-reopen-btn:hover {
+  border-color: #c95b4e;
+  color: #fff;
+}
+
+.archive-briefing {
+  margin-bottom: 28px;
+  padding: 18px 22px;
+  border: 1px solid rgba(180, 150, 110, 0.28);
+  background: rgba(16, 13, 12, 0.95);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
+}
+
+.briefing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.briefing-header strong {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #e2d8cd;
+}
+
+.brief-ok-btn {
+  padding: 7px 14px;
+  border: 1px solid rgba(190, 75, 60, 0.65);
+  background: rgba(120, 35, 28, 0.35);
+  color: #f0e8df;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.brief-ok-btn:hover {
+  background: rgba(160, 45, 36, 0.55);
+  border-color: #d96b5c;
+}
+
+.briefing-story {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #ccc4bb;
+}
+
+.briefing-story strong {
+  color: #e6dfd7;
+}
+
+.briefing-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #b8b0a6;
+}
+
+.briefing-rules strong {
+  color: #d88375;
 }
 
 .location-grid {
@@ -601,15 +695,17 @@
 }
 
 .card-info p {
-  font-size: 11px;
-  color: #88817b;
-  line-height: 1.7;
+  font-size: 13px;
+  font-weight: 500;
+  color: #b5ada4;
+  line-height: 1.65;
 }
 
 .card-category {
-  font-size: 9px !important;
+  font-size: 11px !important;
+  font-weight: 600;
   letter-spacing: 2px;
-  color: #9b453a !important;
+  color: #c96456 !important;
 }
 
 .card-info > svg {
@@ -654,9 +750,10 @@
 }
 
 .archive-note p {
-  font-size: 11px;
-  line-height: 1.8;
-  color: #827871;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.75;
+  color: #bfb7ae;
 }
 
 /* =========================================================
@@ -666,19 +763,21 @@
 .archive-footer {
   min-height: 85px;
   padding: 25px 9%;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  font-size: 9px;
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 1.5px;
-  color: #6f6862;
+  color: #aba39a;
   background: #09090a;
 }
 
 .archive-footer a {
-  color: #a74b40;
+  color: #d07163;
+  font-weight: 600;
   transition: color 0.3s ease;
 }
 
@@ -706,6 +805,10 @@
 }
 
 @media (max-width: 700px) {
+  .briefing-rules {
+    grid-template-columns: 1fr;
+  }
+
   .archive-nav {
     height: 60px;
     padding: 0 5%;

@@ -19,6 +19,7 @@ function Home() {
   const [statusAnomaly, setStatusAnomaly] = useState(false)
   const [watcherActive, setWatcherActive] = useState(false)
   const [soundOn, setSoundOn] = useState(false)
+  const [briefOpen, setBriefOpen] = useState(true)
   const [isReturning] = useState(() => checkAndMarkReturning())
   const [visited] = useState(() => getVisitedRecords())
 
@@ -212,8 +213,42 @@ function Home() {
       <section className="locations" id="locations">
         <div className="section-heading">
           <span>01 / RECOVERED LOCATIONS</span>
-          <span>SELECT A RECORD</span>
+          <div className="section-heading-actions">
+            {!briefOpen && (
+              <button
+                type="button"
+                className="brief-reopen-btn"
+                onClick={() => setBriefOpen(true)}
+              >
+                STORY &amp; RULES
+              </button>
+            )}
+            <span>SELECT A RECORD</span>
+          </div>
         </div>
+
+        {briefOpen && (
+          <div className="archive-briefing">
+            <div className="briefing-header">
+              <strong>CASE BRIEFING // HOW TO PLAY</strong>
+              <button
+                type="button"
+                className="brief-ok-btn"
+                onClick={() => setBriefOpen(false)}
+              >
+                OK, GOT IT
+              </button>
+            </div>
+            <p className="briefing-story">
+              <strong>THE STORY:</strong> Station 04-A vanished after transferring a cursed marionette from <strong>The Workshop</strong> to <strong>Derry, Maine</strong>—where something beneath the sewer still pulls the strings.
+            </p>
+            <div className="briefing-rules">
+              <span><strong>1. THE WORKSHOP:</strong> Click Specimen 01, Radio 04-A &amp; Sealed Drawer (3 clues).</span>
+              <span><strong>2. THE DRAIN (DERRY):</strong> Follow the balloon → ritual mark → sewer drain.</span>
+              <span><strong>3. LOST SIGNALS (404):</strong> Visit any broken URL &amp; tune the 40.4 MHz receiver.</span>
+            </div>
+          </div>
+        )}
 
         <div className="location-grid">
           <Link to="/workshop" className="location-card workshop-card">
