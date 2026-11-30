@@ -11,31 +11,6 @@
   isolation: isolate;
 }
 
-/* ATMOSPHERE */
-
-.noise-overlay,
-.vignette {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-
-.noise-overlay {
-  z-index: 50;
-  opacity: 0.045;
-}
-
-.vignette {
-  z-index: 40;
-  background:
-    radial-gradient(
-      ellipse at center,
-      transparent 35%,
-      rgba(0, 0, 0, 0.35) 75%,
-      rgba(0, 0, 0, 0.78) 100%
-    );
-}
-
 /* =========================================================
    NAVIGATION
 ========================================================= */
@@ -87,7 +62,7 @@
   color: #716b65;
 }
 
-.status-dot {
+.home-page .status-dot {
   display: inline-block;
   width: 6px;
   height: 6px;
