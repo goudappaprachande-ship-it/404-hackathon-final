@@ -1,12 +1,144 @@
+import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, Fingerprint } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Fingerprint, Volume2, VolumeX } from 'lucide-react'
+import { checkAndMarkReturning, getVisitedRecords } from '../utils/archiveState'
 import '../styles/home.css'
 
+const ENTRANCE_KEY = 'lost-archive-entered'
+
 function Home() {
+  const [showEntrance, setShowEntrance] = useState(() => {
+    try {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      return !reduced && sessionStorage.getItem(ENTRANCE_KEY) !== '1'
+    } catch {
+      return false
+    }
+  })
+  const [entrancePhase, setEntrancePhase] = useState<'void' | 'signal' | 'fade'>('void')
+  const [statusAnomaly, setStatusAnomaly] = useState(false)
+  const [watcherActive, setWatcherActive] = useState(false)
+  const [soundOn, setSoundOn] = useState(false)
+  const [isReturning] = useState(() => checkAndMarkReturning())
+  const [visited] = useState(() => getVisitedRecords())
+
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+
+  const finishEntrance = () => {
+    try {
+      sessionStorage.setItem(ENTRANCE_KEY, '1')
+    } catch {
+      // Ignore storage errors
+    }
+    setShowEntrance(false)
+  }
+
+  // Brief 3-phase entrance on first session visit
+  useEffect(() => {
+    if (!showEntrance) return
+
+    const t1 = window.setTimeout(() => setEntrancePhase('signal'), 420)
+    const t2 = window.setTimeout(() => setEntrancePhase('fade'), 1350)
+    const t3 = window.setTimeout(() => finishEntrance(), 1800)
+
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+      window.clearTimeout(t3)
+    }
+  }, [showEntrance])
+
+  // Rare, deliberate unease flicker
+  useEffect(() => {
+    let resetTimer: number | undefined
+    const interval = window.setInterval(() => {
+      setStatusAnomaly(true)
+      resetTimer = window.setTimeout(() => setStatusAnomaly(false), 240)
+    }, 15000)
+
+    return () => {
+      window.clearInterval(interval)
+      if (resetTimer !== undefined) window.clearTimeout(resetTimer)
+    }
+  }, [])
+
+  // The Watcher: subtle response after 20s of inactivity
+  useEffect(() => {
+    let idleTimer = window.setTimeout(() => setWatcherActive(true), 20000)
+
+    const resetIdle = () => {
+      setWatcherActive(false)
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(() => setWatcherActive(true), 20000)
+    }
+
+    window.addEventListener('pointermove', resetIdle, { passive: true })
+    window.addEventListener('keydown', resetIdle)
+
+    return () => {
+      window.clearTimeout(idleTimer)
+      window.removeEventListener('pointermove', resetIdle)
+      window.removeEventListener('keydown', resetIdle)
+    }
+  }, [])
+
+  // Optional user-triggered archive drone
+  useEffect(() => {
+    const audio = new Audio('/audio/a-slow-motor-hum-background-sound-effect.mp3')
+    audio.loop = true
+    audio.volume = 0.14
+    audioRef.current = audio
+
+    return () => {
+      audio.pause()
+      audio.currentTime = 0
+      audioRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (soundOn) {
+      audio.play().catch(() => {})
+    } else {
+      audio.pause()
+    }
+  }, [soundOn])
+
+  const workshopVisited = visited.includes('workshop')
+  const derryVisited = visited.includes('derry')
+  const discoveredCount = [workshopVisited, derryVisited].filter(Boolean).length
+
   return (
     <main className="home-page">
       <div className="noise-overlay" />
       <div className="vignette" />
+
+      {showEntrance && (
+        <div
+          className={`archive-entrance phase-${entrancePhase}`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="entrance-scanline" />
+          <div className="entrance-signal">
+            <span className="entrance-dot" />
+            <span>
+              {entrancePhase === 'void'
+                ? 'CONNECTING TO ARCHIVE...'
+                : 'SIGNAL RECOVERED // FILE 000'}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="entrance-skip"
+            onClick={finishEntrance}
+          >
+            SKIP
+          </button>
+        </div>
+      )}
 
       <header className="archive-nav">
         <Link to="/" className="brand">
@@ -14,17 +146,29 @@ function Home() {
           <span>LOST ARCHIVE</span>
         </Link>
 
-        <span className="nav-status">
-          ARCHIVE STATUS <span className="status-dot" /> COMPROMISED
+        <span className={`nav-status ${statusAnomaly ? 'nav-status-anomaly' : ''}`}>
+          ARCHIVE STATUS <span className="status-dot" />{' '}
+          {statusAnomaly ? 'WATCHING' : 'COMPROMISED'}
         </span>
 
-        <span className="nav-index">INDEX / 004</span>
+        <div className="nav-right">
+          <button
+            type="button"
+            className="home-sound-toggle"
+            onClick={() => setSoundOn((prev) => !prev)}
+            aria-label={soundOn ? 'Mute archive ambience' : 'Enable archive ambience'}
+          >
+            {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            <span>{soundOn ? 'AUDIO ON' : 'AUDIO OFF'}</span>
+          </button>
+          <span className="nav-index">INDEX / 004</span>
+        </div>
       </header>
 
       <section className="hero">
         <div className="hero-topline">
           <span>RECOVERED SYSTEM</span>
-          <span>EST. UNKNOWN</span>
+          <span>{isReturning ? 'SESSION / RECONNECTED' : 'EST. UNKNOWN'}</span>
         </div>
 
         <div className="hero-content">
@@ -48,9 +192,15 @@ function Home() {
           </a>
         </div>
 
-        <div className="hero-coordinate">
+        <div className={`hero-coordinate ${watcherActive ? 'watcher-active' : ''}`}>
           <span>RECORD 000</span>
-          <span>UNVERIFIED</span>
+          <span>
+            {watcherActive
+              ? 'STILL HERE?'
+              : statusAnomaly
+                ? 'SIGNAL NEARBY'
+                : 'UNVERIFIED'}
+          </span>
         </div>
 
         <div className="hero-bottom">
@@ -68,9 +218,16 @@ function Home() {
         <div className="location-grid">
           <Link to="/workshop" className="location-card workshop-card">
             <div className="card-image workshop-image">
+              <img
+                src="/images/puppet-reference.jpg"
+                alt=""
+                className="card-evidence-photo workshop-photo"
+                loading="lazy"
+              />
               <div className="workshop-light" />
-              <div className="puppet-shadow">♟</div>
-              <span className="card-number">RECORD 001</span>
+              <span className="card-number">
+                {workshopVisited ? 'RECORD 001 // ACCESSED' : 'RECORD 001'}
+              </span>
               <span className="card-danger">DO NOT HANDLE</span>
             </div>
 
@@ -86,14 +243,16 @@ function Home() {
 
           <Link to="/derry" className="location-card derry-card">
             <div className="card-image derry-image">
-              <div className="balloon">
-                <div className="balloon-body" />
-                <div className="balloon-string" />
-              </div>
-
-              <div className="drain" />
-
-              <span className="card-number">RECORD 002</span>
+              <img
+                src="/images/Pennywise.jpg"
+                alt=""
+                className="card-evidence-photo derry-photo"
+                loading="lazy"
+              />
+              <div className="derry-haze" />
+              <span className="card-number">
+                {derryVisited ? 'RECORD 002 // ACCESSED' : 'RECORD 002'}
+              </span>
               <span className="card-danger">DO NOT APPROACH</span>
             </div>
 
@@ -111,8 +270,9 @@ function Home() {
         <div className="archive-note">
           <span className="note-marker">!</span>
           <p>
-            Two records have been recovered. A third remains deliberately
-            concealed. Accessing either location may alter the archive.
+            {discoveredCount === 2
+              ? 'Both recovered records have been accessed. A third sector remains outside the index.'
+              : 'Two records have been recovered. A third remains deliberately concealed. Accessing either location may alter the archive.'}
           </p>
         </div>
       </section>
@@ -120,7 +280,10 @@ function Home() {
       <footer className="archive-footer">
         <span>THE LOST ARCHIVE © 2026</span>
         <span>NOT EVERYTHING MISSING IS LOST.</span>
-        <Link to="/missing-record-404">OPEN THE MISSING RECORD ↗</Link>
+        <div className="footer-links">
+          <Link to="/guestbook">THE LOST TRANSMISSIONS ↗</Link>
+          <Link to="/missing-record-404">OPEN THE MISSING RECORD ↗</Link>
+        </div>
       </footer>
     </main>
   )

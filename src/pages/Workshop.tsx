@@ -9,6 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react'
+import { getVisitedRecords } from '../utils/archiveState'
 import '../styles/workshop.css'
 
 const puppetImage = '/images/puppet-reference.jpg'
@@ -19,6 +20,7 @@ function Workshop() {
   const [radioOn, setRadioOn] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [soundOn, setSoundOn] = useState(false)
+  const [derryLinked] = useState(() => getVisitedRecords().includes('derry'))
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const fadeRef = useRef<number | null>(null)
@@ -143,7 +145,7 @@ function Workshop() {
 
         <div className="workshop-status">
           <span className="status-dot" />
-          RECORD 001 // RESTRICTED
+          {derryLinked ? 'RECORD 001 // LINKED: DERRY' : 'RECORD 001 // RESTRICTED'}
         </div>
 
         <button
@@ -269,13 +271,12 @@ function Workshop() {
           <div
             className="progress-fill"
             style={{
-              width: `${
-                ((Number(puppetAwake) +
+              width: `${((Number(puppetAwake) +
                   Number(radioOn) +
                   Number(drawerOpen)) /
                   3) *
                 100
-              }%`,
+                }%`,
             }}
           />
         </div>

@@ -24,7 +24,7 @@
   z-index: -5;
   background:
     radial-gradient(ellipse at 50% 30%, #242424 0%, transparent 50%),
-    linear-gradient(180, #08090b 0%, #101114 40%, #050506 100%);
+    linear-gradient(180deg, #08090b 0%, #101114 40%, #050506 100%);
 }
 
 .cinema-street {
@@ -32,11 +32,8 @@
   inset: 0;
   z-index: -4;
   background:
-    linear-gradient(180, transparent 35%, rgba(0,0,0,.3) 50%, #050506 100%),
-    url('/images/horror-reference.jpg');
-  background-size: cover;
-  background-position: center;
-  filter: brightness(.30) grayscale(.65);
+    linear-gradient(180deg, transparent 35%, rgba(0,0,0,.45) 55%, #050506 100%),
+    radial-gradient(ellipse at 50% 45%, rgba(40, 44, 52, .35) 0%, rgba(8, 9, 11, .9) 70%);
   transform: scale(1.06);
   animation: streetCamera 22s ease-in-out infinite alternate;
 }
@@ -382,7 +379,7 @@
 .cinema-environment {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: 71;
   overflow: hidden;
   pointer-events: none;
 }
@@ -390,7 +387,6 @@
 .cinema-environment button {
   pointer-events: auto;
 }
-
 /* =========================================================
    BALLOON
 ========================================================= */
@@ -742,24 +738,27 @@
 .pennywise-presence {
   position: absolute;
   z-index: 40;
-  left: 50%;
-  bottom: 4%;
-  transform: translateX(-50%);
-  width: min(62vw, 650px);
-  height: 90%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  width: min(55vw, 580px);
+  height: 82%;
   opacity: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .pennywise-cinema-image {
   position: relative;
   z-index: 2;
+  display: block;
   max-width: 100%;
   max-height: 100%;
-  width: 100%;
+  width: auto;
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
@@ -822,7 +821,7 @@
   position: absolute;
   z-index: 50;
   left: 50%;
-  top: 20%;
+  top: 4%;
   transform: translateX(-50%);
   text-align: center;
   width: 100%;
@@ -1073,7 +1072,7 @@
   }
 
   .reveal-caption {
-    top: 15%;
+    top: 6%;
   }
 
   .reveal-caption h2 {

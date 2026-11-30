@@ -1,0 +1,294 @@
+/* ==========================================
+   GUESTBOOK — THE LOST & FORGOTTEN
+========================================== */
+
+.guestbook-page {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+    background: #080706;
+    color: #c7b9a9;
+    font-family: inherit;
+    padding: 0 7%;
+  }
+  
+  .guestbook-noise {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  }
+  
+  .guestbook-nav {
+    position: relative;
+    z-index: 2;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(180, 150, 110, 0.1);
+  }
+  
+  .guestbook-back {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #a99577;
+    text-decoration: none;
+    font-size: 10px;
+    letter-spacing: 2px;
+    transition: color 0.25s;
+  }
+  
+  .guestbook-back:hover {
+    color: #d3b995;
+  }
+  
+  .guestbook-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(184, 75, 57, 0.65);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+  
+  .guestbook-container {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 85px 0 60px;
+  }
+  
+  .guestbook-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #9b8060;
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  
+  .guestbook-container h1 {
+    margin: 25px 0;
+    color: #c4b29a;
+    font-size: clamp(38px, 7vw, 76px);
+    line-height: 0.98;
+    letter-spacing: -2px;
+    font-weight: 500;
+  }
+  
+  .guestbook-description {
+    color: rgba(199, 185, 165, 0.5);
+    font-size: 13px;
+    line-height: 2;
+    margin-bottom: 45px;
+  }
+  
+  .guestbook-form {
+    border: 1px solid rgba(180, 150, 110, 0.16);
+    background: rgba(14, 12, 10, 0.75);
+    padding: 20px;
+  }
+  
+  .guestbook-form-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: #a58b68;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+  
+  .guestbook-form-label span:last-child {
+    color: rgba(199, 185, 165, 0.35);
+  }
+  
+  .guestbook-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    border: 1px solid rgba(180, 150, 110, 0.1);
+    outline: none;
+    background: rgba(0, 0, 0, 0.25);
+    color: #c7b9a9;
+    padding: 15px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.8;
+    transition: border-color 0.25s;
+  }
+  
+  .guestbook-form textarea:focus {
+    border-color: rgba(180, 150, 110, 0.4);
+  }
+  
+  .guestbook-form textarea::placeholder {
+    color: rgba(199, 185, 165, 0.25);
+  }
+  
+  .guestbook-send {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    border: 1px solid rgba(180, 150, 110, 0.2);
+    background: rgba(180, 150, 110, 0.04);
+    color: #b5a083;
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: background 0.25s, border-color 0.25s, color 0.25s;
+  }
+  
+  .guestbook-send:hover:not(:disabled) {
+    border-color: rgba(180, 150, 110, 0.45);
+    background: rgba(180, 150, 110, 0.09);
+    color: #d1b895;
+  }
+  
+  .guestbook-send:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  
+  .guestbook-send:focus-visible,
+  .guestbook-back:focus-visible {
+    outline: 1px solid #b84b39;
+    outline-offset: 4px;
+  }
+  
+  .guestbook-divider {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 55px 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(180, 150, 110, 0.12);
+    color: rgba(165, 139, 104, 0.55);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+  
+  .guestbook-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .guestbook-empty {
+    padding: 50px 20px;
+    border: 1px dashed rgba(180, 150, 110, 0.13);
+    text-align: center;
+    color: rgba(199, 185, 165, 0.3);
+  }
+  
+  .guestbook-empty svg {
+    opacity: 0.5;
+    margin-bottom: 15px;
+  }
+  
+  .guestbook-empty p {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  
+  .guestbook-empty span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  
+  .guestbook-message {
+    padding: 20px;
+    border: 1px solid rgba(180, 150, 110, 0.1);
+    background: rgba(255, 255, 255, 0.012);
+    transition: border-color 0.25s;
+  }
+  
+  .guestbook-message:hover {
+    border-color: rgba(180, 150, 110, 0.22);
+  }
+  
+  .guestbook-message-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: rgba(165, 139, 104, 0.5);
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  
+  .guestbook-message-meta time {
+    color: rgba(199, 185, 165, 0.3);
+  }
+  
+  .guestbook-message > p {
+    margin: 15px 0 0;
+    color: #b8aa96;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  
+  .guestbook-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 55px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(180, 150, 110, 0.1);
+    color: rgba(165, 139, 104, 0.4);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+  
+  @media (max-width: 600px) {
+    .guestbook-page {
+      padding: 0 5%;
+    }
+  
+    .guestbook-nav {
+      height: 60px;
+    }
+  
+    .guestbook-status {
+      font-size: 8px;
+    }
+  
+    .guestbook-container {
+      padding-top: 55px;
+    }
+  
+    .guestbook-container h1 {
+      letter-spacing: -1px;
+    }
+  
+    .guestbook-form {
+      padding: 13px;
+    }
+  
+    .guestbook-message {
+      padding: 15px;
+    }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .guestbook-back,
+    .guestbook-form textarea,
+    .guestbook-send,
+    .guestbook-message {
+      transition: none;
+    }
+  }

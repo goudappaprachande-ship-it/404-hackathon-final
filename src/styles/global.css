@@ -87,9 +87,47 @@ a:focus-visible {
   );
 }
 
+/* Route Transition */
+
+.archive-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: #050507;
+  animation: archiveShutter 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.archive-transition-scan {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, 0.06) 3px
+  );
+}
+
+@keyframes archiveShutter {
+  0% {
+    opacity: 0.92;
+  }
+  35% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* Accessibility */
 
 @media (prefers-reduced-motion: reduce) {
+  .archive-transition {
+    display: none;
+  }
   *,
   *::before,
   *::after {

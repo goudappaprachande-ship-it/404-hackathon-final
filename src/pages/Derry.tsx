@@ -38,7 +38,7 @@ function Derry() {
 
   useEffect(() => {
     if (soundEnabled) {
-      rainRef.current?.play().catch(() => {})
+      rainRef.current?.play().catch(() => { })
     } else {
       rainRef.current?.pause()
       humRef.current?.pause()
@@ -72,7 +72,7 @@ function Derry() {
 
       if (soundEnabled && humRef.current) {
         humRef.current.currentTime = 0
-        humRef.current.play().catch(() => {})
+        humRef.current.play().catch(() => { })
       }
     }
 
@@ -213,7 +213,7 @@ function Derry() {
               setStage(4)
               if (soundEnabled && humRef.current) {
                 humRef.current.currentTime = 0
-                humRef.current.play().catch(() => {})
+                humRef.current.play().catch(() => { })
               }
             }}
             aria-label="Look into the sewer"
@@ -239,7 +239,7 @@ function Derry() {
           <div className="pennywise-presence">
             <div className="pennywise-redlight" />
             <img
-              src="/images/pennywise.jpg"
+              src="/images/Pennywise.jpg"
               alt="The entity beneath Derry"
               className="pennywise-cinema-image"
             />
